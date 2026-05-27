@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galería de Diagramas — Ejercicios C++</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161e;
+      --surface2: #1a1e28;
+      --border: #252a38;
+      --border2: #2e3548;
+      --accent: #5b7fff;
+      --accent2: #a78bfa;
+      --accent3: #34d399;
+      --text-primary: #e8eaf0;
+      --text-secondary: #8a90a8;
+      --text-muted: #4a5068;
+      --tag-if: rgba(91,127,255,0.15);
+      --tag-if-text: #7c9dff;
+      --tag-switch: rgba(167,139,250,0.15);
+      --tag-switch-text: #c4b5fd;
+      --tag-for: rgba(52,211,153,0.15);
+      --tag-for-text: #6ee7b7;
+      --tag-while: rgba(251,191,36,0.15);
+      --tag-while-text: #fcd34d;
+      --tag-array: rgba(251,113,133,0.15);
+      --tag-array-text: #fda4af;
+      --tag-reto: rgba(251,146,60,0.15);
+      --tag-reto-text: #fdba74;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --mono: 'DM Mono', monospace;
+      --display: 'Syne', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--display);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* NOISE TEXTURE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* HEADER */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 72px 40px 56px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 300px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(91,127,255,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .eyebrow::before, .eyebrow::after {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.5;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #e8eaf0 0%, #8a90a8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    /* SECTION NAV */
+    .section-nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 24px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 6px 14px;
+      border-radius: 100px;
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(91,127,255,0.08);
+    }
+
+    /* MAIN GRID */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 64px 32px;
+    }
+
+    /* SECTION LABEL */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      margin-top: 64px;
+    }
+
+    .section-label:first-of-type { margin-top: 0; }
+
+    .section-label h2 {
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .section-label::before {
+      content: attr(data-num);
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* CARD GRID */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 500px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      header { padding: 48px 20px 40px; }
+      main { padding: 40px 16px; }
+    }
+
+    /* CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.25s, transform 0.25s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      padding: 20px 24px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title-group { flex: 1; min-width: 0; }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 100px;
+      flex-shrink: 0;
+    }
+
+    .tag-if     { background: var(--tag-if);     color: var(--tag-if-text); }
+    .tag-switch { background: var(--tag-switch); color: var(--tag-switch-text); }
+    .tag-for    { background: var(--tag-for);    color: var(--tag-for-text); }
+    .tag-while  { background: var(--tag-while);  color: var(--tag-while-text); }
+    .tag-array  { background: var(--tag-array);  color: var(--tag-array-text); }
+    .tag-reto   { background: var(--tag-reto);   color: var(--tag-reto-text); }
+
+    .card-body {
+      padding: 28px 24px;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    /* MERMAID OVERRIDES */
+    .card-body .mermaid {
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* Mermaid dark theme tweaks injected after load */
+    .card-body svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 40px 20px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    footer span { color: var(--accent); }
+
+    /* SCROLL REVEAL */
+    .card {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 0.45s forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:nth-child(1)  { animation-delay: 0.04s; }
+    .card:nth-child(2)  { animation-delay: 0.08s; }
+    .card:nth-child(3)  { animation-delay: 0.12s; }
+    .card:nth-child(4)  { animation-delay: 0.16s; }
+    .card:nth-child(5)  { animation-delay: 0.20s; }
+    .card:nth-child(6)  { animation-delay: 0.24s; }
+    .card:nth-child(7)  { animation-delay: 0.28s; }
+    .card:nth-child(8)  { animation-delay: 0.32s; }
+    .card:nth-child(9)  { animation-delay: 0.36s; }
+    .card:nth-child(10) { animation-delay: 0.40s; }
+    .card:nth-child(11) { animation-delay: 0.44s; }
+    .card:nth-child(12) { animation-delay: 0.48s; }
+    .card:nth-child(13) { animation-delay: 0.52s; }
+    .card:nth-child(14) { animation-delay: 0.56s; }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Programación I · UCA</p>
+  <h1>Galería de Diagramas</h1>
+  <p class="subtitle">// ejercicios resueltos en C++ → diagramas de flujo</p>
+</header>
+
+<nav class="section-nav" aria-label="Secciones">
+  <a class="nav-pill" href="#sec-if">if / else</a>
+  <a class="nav-pill" href="#sec-switch">switch</a>
+  <a class="nav-pill" href="#sec-for">ciclo for</a>
+  <a class="nav-pill" href="#sec-while">while / do-while</a>
+  <a class="nav-pill" href="#sec-arrays">arrays</a>
+  <a class="nav-pill" href="#sec-retos">retos avanzados</a>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════════════ IF / ELSE -->
+  <div class="section-label" id="sec-if" data-num="01">
+    <h2>Condicionales — if / else if</h2>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- Ej 1: Validar edad -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Validar edad</h3>
+          <p class="card-meta">Easyif.cpp · entrada: edad (int)</p>
+        </div>
+        <span class="tag tag-if">if</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[/Leer edad/]
+    B --> C{edad >= 18?}
+    C -- Sí --> D[/Imprimir: Mayor/]
+    C -- No --> E[/Imprimir: Menor/]
+    D --> F([Fin])
+    E --> F
+        </pre>
+      </div>
+    </div>
+
+    <!-- Ej 2: Calificación por letra -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Calificación por letra</h3>
+          <p class="card-meta">Mediumif.cpp · entrada: nota (0-100)</p>
+        </div>
+        <span class="tag tag-if">if</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[/Leer nota/]
+    B --> C{nota >= 90?}
+    C -- Sí --> P1[/Imprimir: A/]
+    C -- No --> D{nota >= 80?}
+    D -- Sí --> P2[/Imprimir: B/]
+    D -- No --> E{nota >= 70?}
+    E -- Sí --> P3[/Imprimir: C/]
+    E -- No --> F{nota >= 60?}
+    F -- Sí --> P4[/Imprimir: D/]
+    F -- No --> P5[/Imprimir: F/]
+    P1 --> Z([Fin])
+    P2 --> Z
+    P3 --> Z
+    P4 --> Z
+    P5 --> Z
+        </pre>
+      </div>
+    </div>
+
+    <!-- Ej 3: Par/Impar + Pos/Neg -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Par / Impar + Positivo / Negativo</h3>
+          <p class="card-meta">Hardif.cpp · entrada: numero (int)</p>
+        </div>
+        <span class="tag tag-if">if</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[/Leer numero/]
+    B --> C{numero > 0 AND\nnumero % 2 == 0?}
+    C -- Sí --> P1[/Imprimir: Par positivo/]
+    C -- No --> D{numero > 0 AND\nnumero % 2 != 0?}
+    D -- Sí --> P2[/Imprimir: Impar positivo/]
+    D -- No --> E{numero < 0 AND\nnumero % 2 == 0?}
+    E -- Sí --> P3[/Imprimir: Par negativo/]
+    E -- No --> F{numero < 0 AND\nnumero % 2 != 0?}
+    F -- Sí --> P4[/Imprimir: Impar negativo/]
+    F -- No --> P5[/Imprimir: Cero/]
+    P1 --> Z([Fin])
+    P2 --> Z
+    P3 --> Z
+    P4 --> Z
+    P5 --> Z
+        </pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════ SWITCH -->
+  <div class="section-label" id="sec-switch" data-num="02">
+    <h2>Condicionales — switch</h2>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- Ej 4: Menú operaciones -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Menú de operaciones matemáticas</h3>
+          <p class="card-meta">EasySwitch.cpp · entrada: opcion, a, b</p>
+        </div>
+        <span class="tag tag-switch">switch</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[/Leer opcion/]
+    B --> C[/Leer a, b/]
+    C --> D{opcion}
+    D -- 1 --> P1[/Imprimir: a + b/]
+    D -- 2 --> P2[/Imprimir: a - b/]
+    D -- 3 --> P3[/Imprimir: a * b/]
+    D -- default --> P4[/Imprimir: Opcion invalida/]
+    P1 --> Z([Fin])
+    P2 --> Z
+    P3 --> Z
+    P4 --> Z
+        </pre>
+      </div>
+    </div>
+
+    <!-- Ej 5: Día de la semana -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Día de la semana</h3>
+          <p class="card-meta">HardSwitch.cpp · entrada: dia (1-7)</p>
+        </div>
+        <span class="tag tag-switch">switch</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[/Leer dia/]
+    B --> C{dia < 1 OR\ndia > 7?}
+    C -- Sí --> P0[/Imprimir: Fuera de rango/]
+    C -- No --> D{dia}
+    D -- 1 --> P1[/Imprimir: Lunes/]
+    D -- 2 --> P2[/Imprimir: Martes/]
+    D -- 3 --> P3[/Imprimir: Miercoles/]
+    D -- 4 --> P4[/Imprimir: Jueves/]
+    D -- 5 --> P5[/Imprimir: Viernes/]
+    D -- 6 --> P6[/Imprimir: Sabado/]
+    D -- 7 --> P7[/Imprimir: Domingo/]
+    P0 --> Z([Fin])
+    P1 --> Z
+    P2 --> Z
+    P3 --> Z
+    P4 --> Z
+    P5 --> Z
+    P6 --> Z
+    P7 --> Z
+        </pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════ FOR -->
+  <div class="section-label" id="sec-for" data-num="03">
+    <h2>Ciclos — for</h2>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- Ej 7: Tabla del 5 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Tabla de multiplicar del 5</h3>
+          <p class="card-meta">EasyFor.cpp · sin entrada</p>
+        </div>
+        <span class="tag tag-for">for</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[i = 1]
+    B --> C{i <= 10?}
+    C -- Sí --> D[/Imprimir: 5 x i = 5*i/]
+    D --> E[i = i + 1]
+    E --> C
+    C -- No --> F([Fin])
+        </pre>
+      </div>
+    </div>
+
+    <!-- Ej 8: Suma 1 a N -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Suma de 1 a N</h3>
+          <p class="card-meta">MediumFor.cpp · entrada: N (int)</p>
+        </div>
+        <span class="tag tag-for">for</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[suma = 0]
+    B --> C[/Leer N/]
+    C --> D[i = 1]
+    D --> E{i <= N?}
+    E -- Sí --> F[suma = suma + i]
+    F --> G[i = i + 1]
+    G --> E
+    E -- No --> H[/Imprimir: suma/]
+    H --> I([Fin])
+        </pre>
+      </div>
+    </div>
+
+    <!-- Ej 9: Triangulo de asteriscos -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Triángulo de asteriscos</h3>
+          <p class="card-meta">HardFor.cpp · entrada: N (altura)</p>
+        </div>
+        <span class="tag tag-for">for</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[/Leer N/]
+    B --> C[i = 1]
+    C --> D{i <= N?}
+    D -- Sí --> E[col = 1]
+    E --> F{col <= i?}
+    F -- Sí --> G[/Imprimir: asterisco/]
+    G --> H[col = col + 1]
+    H --> F
+    F -- No --> I[/Imprimir: salto de linea/]
+    I --> J[i = i + 1]
+    J --> D
+    D -- No --> K([Fin])
+        </pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════ WHILE / DO-WHILE -->
+  <div class="section-label" id="sec-while" data-num="04">
+    <h2>Ciclos — while / do-while</h2>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- Ej 10: Contar hasta 10 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Contar hasta 10</h3>
+          <p class="card-meta">EasyWhile.cpp · sin entrada</p>
+        </div>
+        <span class="tag tag-while">while</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[contador = 1]
+    B --> C{contador <= 10?}
+    C -- Sí --> D[/Imprimir: contador/]
+    D --> E[contador = contador + 1]
+    E --> C
+    C -- No --> F([Fin])
+        </pre>
+      </div>
+    </div>
+
+    <!-- Ej 11: Validar contrasena -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Validar contraseña</h3>
+          <p class="card-meta">MediumDoWhile.cpp · do-while</p>
+        </div>
+        <span class="tag tag-while">do-while</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[CLAVE = 1234]
+    B --> C[/Leer clave_ingresada/]
+    C --> D{clave_ingresada\n!= CLAVE?}
+    D -- Sí --> E[/Imprimir: Clave incorrecta/]
+    E --> C
+    D -- No --> F[/Imprimir: Acceso concedido/]
+    F --> G([Fin])
+        </pre>
+      </div>
+    </div>
+
+    <!-- Ej 12: Estadisticas de notas con centinela -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Estadísticas de notas (centinela)</h3>
+          <p class="card-meta">HardWhile.cpp · termina con -1</p>
+        </div>
+        <span class="tag tag-while">while</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[suma=0, cantidad=0\nmaximo=-1, minimo=101]
+    B --> C[/Leer nota/]
+    C --> D{nota != -1?}
+    D -- Sí --> E[suma = suma + nota\ncantidad = cantidad + 1]
+    E --> F{nota > maximo?}
+    F -- Sí --> G[maximo = nota]
+    F -- No --> H{nota < minimo?}
+    G --> H
+    H -- Sí --> I[minimo = nota]
+    H -- No --> J[/Leer nota/]
+    I --> J
+    J --> D
+    D -- No --> K{cantidad == 0?}
+    K -- Sí --> L[/Imprimir: Sin notas/]
+    K -- No --> M[promedio = suma / cantidad]
+    M --> N[/Imprimir: promedio,\nmaximo, minimo/]
+    L --> Z([Fin])
+    N --> Z
+        </pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════ ARRAYS -->
+  <div class="section-label" id="sec-arrays" data-num="05">
+    <h2>Estructuras de datos — arrays</h2>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- Ej 13: Suma de elementos -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Suma de elementos del array</h3>
+          <p class="card-meta">easyArrays.cpp · 5 enteros</p>
+        </div>
+        <span class="tag tag-array">array</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[suma = 0]
+    B --> C[i = 0]
+    C --> D{i < 5?}
+    D -- Sí --> E[/Leer numeros i/]
+    E --> F[i = i + 1]
+    F --> D
+    D -- No --> G[j = 0]
+    G --> H{j < 5?}
+    H -- Sí --> I[suma = suma + numeros j]
+    I --> J[j = j + 1]
+    J --> H
+    H -- No --> K[/Imprimir: suma/]
+    K --> L([Fin])
+        </pre>
+      </div>
+    </div>
+
+    <!-- Ej 14: Buscar el mayor -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Buscar el mayor y su posición</h3>
+          <p class="card-meta">MediumArrays.cpp · 10 enteros</p>
+        </div>
+        <span class="tag tag-array">array</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[indiceMayor = 0]
+    B --> C[i = 0]
+    C --> D{i < 10?}
+    D -- Sí --> E[/Leer numeros i/]
+    E --> F[i = i + 1]
+    F --> D
+    D -- No --> G[i = 1]
+    G --> H{i < 10?}
+    H -- Sí --> I{numeros i >\nnumeros indiceMayor?}
+    I -- Sí --> J[indiceMayor = i]
+    I -- No --> K[i = i + 1]
+    J --> K
+    K --> H
+    H -- No --> L[/Imprimir: numeros indiceMayor\ne indiceMayor/]
+    L --> M([Fin])
+        </pre>
+      </div>
+    </div>
+
+    <!-- Ej 15: Contar pares e impares -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Contar pares e impares</h3>
+          <p class="card-meta">HardArrays.cpp · N elementos (max 100)</p>
+        </div>
+        <span class="tag tag-array">array</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[pares=0, impares=0]
+    B --> C[/Leer N/]
+    C --> D[i = 0]
+    D --> E{i < N?}
+    E -- Sí --> F[/Leer numeros i/]
+    F --> G[i = i + 1]
+    G --> E
+    E -- No --> H[i = 0]
+    H --> I{i < N?}
+    I -- Sí --> J{numeros i\n% 2 == 0?}
+    J -- Sí --> K[pares = pares + 1]
+    J -- No --> L[impares = impares + 1]
+    K --> M[i = i + 1]
+    L --> M
+    M --> I
+    I -- No --> N2[/Imprimir: pares, impares/]
+    N2 --> O([Fin])
+        </pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════ RETOS -->
+  <div class="section-label" id="sec-retos" data-num="06">
+    <h2>Nivel avanzado — retos</h2>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- Reto 1: Estadísticas completas -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Reto 1 — Estadísticas completas</h3>
+          <p class="card-meta">Reto1.cpp · 10 notas, array + acumuladores</p>
+        </div>
+        <span class="tag tag-reto">reto</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[suma=0, aprobados=0\nmayor=0, menor=100]
+    B --> C[i = 0]
+    C --> D{i < 10?}
+    D -- Sí --> E[/Leer notas i/]
+    E --> F[suma = suma + notas i]
+    F --> G{notas i >= 60?}
+    G -- Sí --> H[aprobados = aprobados + 1]
+    G -- No --> I{notas i > mayor?}
+    H --> I
+    I -- Sí --> J[mayor = notas i]
+    I -- No --> K{notas i < menor?}
+    J --> K
+    K -- Sí --> L[menor = notas i]
+    K -- No --> M[i = i + 1]
+    L --> M
+    M --> D
+    D -- No --> N[promedio = suma / 10]
+    N --> O[/Imprimir: promedio,\nmayor, menor, aprobados/]
+    O --> P([Fin])
+        </pre>
+      </div>
+    </div>
+
+    <!-- Reto 2: Menú persistente -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Reto 2 — Menú persistente</h3>
+          <p class="card-meta">Reto2.cpp · do-while + switch + array</p>
+        </div>
+        <span class="tag tag-reto">reto</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[datos = 10,20,30,40,50]
+    B --> C[/Imprimir menú/]
+    C --> D[/Leer opcion/]
+    D --> E{opcion}
+    E -- 1 --> F[suma = 0\ni=0]
+    F --> G{i < 5?}
+    G -- Sí --> H[suma += datos i\ni = i + 1]
+    H --> G
+    G -- No --> I[/Imprimir: Suma/]
+    I --> R{opcion != 4?}
+    E -- 2 --> J[/Imprimir: datos 0 - datos 1/]
+    J --> R
+    E -- 3 --> K[suma2 = 0\ni2 = 0]
+    K --> L{i2 < 5?}
+    L -- Sí --> M[suma2 += datos i2\ni2 = i2 + 1]
+    M --> L
+    L -- No --> N[/Imprimir: Promedio/]
+    N --> R
+    E -- 4 --> O[/Imprimir: Saliendo.../]
+    O --> R
+    E -- default --> P[/Imprimir: Opcion invalida/]
+    P --> R
+    R -- Sí --> C
+    R -- No --> Z([Fin])
+        </pre>
+      </div>
+    </div>
+
+    <!-- Reto 3: Búsqueda y posición -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>Reto 3 — Búsqueda y posición</h3>
+          <p class="card-meta">Reto3.cpp · array 10 + bandera bool</p>
+        </div>
+        <span class="tag tag-reto">reto</span>
+      </div>
+      <div class="card-body">
+        <pre class="mermaid">
+flowchart TD
+    A([Inicio]) --> B[encontrado = false]
+    B --> C[i = 0]
+    C --> D{i < 10?}
+    D -- Sí --> E[/Leer numeros i/]
+    E --> F[i = i + 1]
+    F --> D
+    D -- No --> G[/Leer buscar/]
+    G --> H[i = 0]
+    H --> I{i < 10?}
+    I -- Sí --> J{numeros i\n== buscar?}
+    J -- Sí --> K[/Imprimir: indice i/]
+    K --> L[encontrado = true]
+    L --> M[i = i + 1]
+    J -- No --> M
+    M --> I
+    I -- No --> N{encontrado\n== false?}
+    N -- Sí --> O[/Imprimir: No encontrado/]
+    N -- No --> P([Fin])
+    O --> P
+        </pre>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  <p>Diagramas generados a partir de código C++ &nbsp;·&nbsp; <span>Ricardo García</span> &nbsp;·&nbsp; UCA</p>
+</footer>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      darkMode: true,
+      background: '#13161e',
+      primaryColor: '#1e2438',
+      primaryBorderColor: '#2e3a5c',
+      primaryTextColor: '#c8cce0',
+      secondaryColor: '#1a2235',
+      tertiaryColor: '#181c28',
+      lineColor: '#4a5580',
+      edgeLabelBackground: '#13161e',
+      clusterBkg: '#181c28',
+      titleColor: '#e8eaf0',
+      nodeBorder: '#3a4568',
+      mainBkg: '#1e2438',
+      nodeTextColor: '#c8cce0',
+      fontFamily: 'DM Mono, monospace',
+      fontSize: '13px',
+    },
+    flowchart: {
+      curve: 'basis',
+      padding: 18,
+      htmlLabels: true,
+      useMaxWidth: true,
+    },
+  });
+</script>
+
+</body>
+</html>
